@@ -20,3 +20,4 @@ data/processed/experiment_customer_metrics.csv
 
 # Keep compressed dashboard dataset
 !data/processed/order_economics.csv.gz
+data/processed/zippto_analysis.db

@@ -1,12 +1,3 @@
-﻿pandas
-numpy
-matplotlib
-seaborn
-scipy
-statsmodels
-scikit-learn
-streamlit
-plotly
-sqlalchemy
-jupyter
-pytest
+streamlit==1.68.0
+pandas
+plotly==7.2.0

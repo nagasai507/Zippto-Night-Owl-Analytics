@@ -1,0 +1,4 @@
+stage,rows_before,rows_after,rows_removed,reason
+Raw input,340249,340249,0,Original dataset loaded without modification
+Duplicate order removal,340249,336547,3702,Removed repeated order IDs after confirming all 3702 duplicate groups matched on normalized transaction fields
+Test order exclusion,336547,335647,900,Excluded records explicitly marked is_test=True from business-performance analysis

@@ -1,0 +1,13 @@
+question_number,business_question,calculated_answer,calculation_definition
+1,What is the total GMV from Night Owl?,"Gross GMV: INR 13,940,154.26; Refund-adjusted GMV: INR 13,561,155.98","Delivered Night Owl orders, 00:00-03:59 IST, 28 Sep-22 Nov 2026. Refunds linked to original orders."
+2,What percentage of orders are Night Owl?,16.89%,Night Owl delivered orders divided by all delivered orders during the post-launch period.
+3,What is AOV for Night Owl vs regular?,Night: INR 475.08; Regular: INR 575.30,Average gross GMV per delivered order in the same post-launch period.
+4,What is conversion rate for Night Owl customers?,"21.35% (8,968 of 42,000 assigned customers)","Night-order purchaser rate among experiment-assigned customers. This is a purchase-rate proxy, not true session conversion."
+5,How many active customers for Night Owl?,"8,968",Distinct customers with at least one delivered Night Owl order during the post-launch period.
+6,What is customer repeat rate?,"93.25% (37,611 of 40,334 ordering customers)","Customers with at least two delivered orders divided by customers with at least one delivered order, full dataset."
+7,What is on-time delivery rate for Night Owl?,"80.31% (23,566 of 29,343)",Night delivered orders completed within promised minutes.
+8,What is margin contribution of Night Owl?,"INR -714,893.05; INR -24.36 per order","Validated night P&L after rider, packaging and allocated night-enabled store fixed costs."
+9,Which city has highest Night Owl volume?,"Bengaluru (10,070 orders)",Delivered Night Owl orders by city during the post-launch period.
+10,How many night-enabled stores?,16,Count of stores with night_enabled set to true.
+11,What is average rider cost for Night Owl?,INR 58.00,Mean rider cost per delivered Night Owl order.
+12,What is weekly growth trend?,"8 calendar weeks measured; weekly order counts range from 3,538 to 3,946.","Weekly delivered Night Owl order counts, Monday-start calendar weeks. Partial launch and final weeks should be interpreted carefully."

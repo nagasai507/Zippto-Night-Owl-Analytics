@@ -1,0 +1,22 @@
+﻿# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Raw source data
+data/raw/
+
+# Large local intermediate datasets
+data/processed/orders_cleaned_all.csv
+data/processed/orders_non_test.csv
+data/processed/order_economics.csv
+data/processed/experiment_customer_metrics.csv
+
+# Keep compressed dashboard dataset
+!data/processed/order_economics.csv.gz

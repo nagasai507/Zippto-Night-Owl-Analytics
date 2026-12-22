@@ -48,6 +48,29 @@ html, body, [class*="css"] {
     border-right: 1px solid #263247;
 }
 
+/* Hide Streamlit header and toolbar */
+[data-testid="stHeader"],
+.stAppHeader {
+    display: none !important;
+    height: 0 !important;
+}
+
+[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
 .block-container {
     padding-top: 2rem;
     max-width: 1500px;
@@ -124,7 +147,8 @@ with st.sidebar:
             "Hourly Analysis",
             "Experiment Analysis",
             "Weekly Trends",
-            "Data Explorer"
+            "Data Explorer",
+            "Ask the Data"
         ]
     )
 
@@ -874,6 +898,192 @@ elif page == "Data Explorer":
         st.warning("No delivered orders found for the selected filters.")
 
 
+
+
+# --------------------------------------------------
+# ASK THE DATA
+# --------------------------------------------------
+
+elif page == "Ask the Data":
+
+    st.subheader("Ask the Data")
+    st.caption(
+        "Ask business questions about Zippto Night Owl. "
+        "Answers are retrieved from validated project reports."
+    )
+
+    st.info(
+        "This is a rule-based analytics assistant. "
+        "It does not use an external AI API or generate unsupported figures."
+    )
+
+    examples = [
+        "Is Night Owl profitable?",
+        "Which city performs best?",
+        "How many Night Owl orders were delivered?",
+        "What happened when free delivery was offered?",
+        "How many Night Owl customers also order during daytime?",
+        "What is the four-week demand forecast?"
+    ]
+
+    with st.expander("Example questions", expanded=True):
+        for example in examples:
+            st.markdown(f"- {example}")
+
+    question = st.chat_input("Ask a question about Zippto Night Owl...")
+
+    if question:
+
+        q = question.lower().strip()
+        answer = None
+
+        night_orders = int(pnl_report["delivered_night_orders"].iloc[0])
+        fully_loaded = float(
+            pnl_report["fully_loaded_contribution"].iloc[0]
+        )
+        contribution_per_order = float(
+            pnl_report["fully_loaded_contribution_per_order"].iloc[0]
+        )
+        variable_contribution = float(
+            pnl_report["variable_contribution"].iloc[0]
+        )
+        fixed_cost = float(pnl_report["fixed_store_cost"].iloc[0])
+
+        if any(word in q for word in ["profitable", "profit", "loss"]):
+            answer = (
+                f"**Night Owl is currently loss-making after fixed store costs.**\n\n"
+                f"- Delivered night orders: {night_orders:,}\n"
+                f"- Variable contribution: ₹{variable_contribution:,.2f}\n"
+                f"- Fixed store costs: ₹{fixed_cost:,.2f}\n"
+                f"- Fully loaded contribution: ₹{fully_loaded:,.2f}\n"
+                f"- Fully loaded contribution per order: ₹{contribution_per_order:,.2f}\n\n"
+                "Orders generate positive variable contribution, but this "
+                "does not cover the allocated night store costs."
+            )
+
+        elif any(word in q for word in ["city", "cities", "location"]):
+            best = city_report.loc[
+                city_report["delivered_orders"].idxmax()
+            ]
+            worst = city_report.loc[
+                city_report["fully_loaded_contribution_per_order"].idxmin()
+            ]
+
+            city_table = city_report[
+                [
+                    "city",
+                    "delivered_orders",
+                    "fully_loaded_contribution",
+                    "fully_loaded_contribution_per_order"
+                ]
+            ].sort_values("delivered_orders", ascending=False)
+
+            answer = (
+                f"**{best['city']} has the highest night order volume** "
+                f"with {int(best['delivered_orders']):,} orders.\n\n"
+                f"**{worst['city']} has the weakest fully loaded "
+                f"contribution per order** at "
+                f"₹{worst['fully_loaded_contribution_per_order']:,.2f}.\n\n"
+                "See the city performance table below."
+            )
+
+        elif "daytime" in q or "day time" in q or "day" in q:
+            daytime = pd.read_csv(
+                REPORTS / "night_customer_daytime_summary.csv"
+            )
+            metrics = dict(zip(daytime["metric"], daytime["value"]))
+
+            answer = (
+                f"**{metrics['Also ordered during daytime']:,.0f} of "
+                f"{metrics['Night Owl customers']:,.0f} Night Owl customers "
+                f"also placed daytime orders.**\n\n"
+                f"- Daytime ordering share: "
+                f"{metrics['Daytime ordering share among Night Owl customers']:.2f}%\n"
+                f"- Daytime orders by these customers: "
+                f"{metrics['Daytime orders by Night Owl customers']:,.0f}\n"
+                f"- Daytime GMV: "
+                f"₹{metrics['Daytime GMV by Night Owl customers']:,.2f}\n\n"
+                "This is an observed association, not proof that Night Owl "
+                "caused additional daytime orders."
+            )
+
+        elif any(word in q for word in ["forecast", "predict", "future", "next four"]):
+            forecast = pd.read_csv(
+                REPORTS / "night_demand_forecast.csv"
+            )
+
+            answer = (
+                "**Four-week Night Owl order forecast**\n\n"
+                + "The forecast table is displayed below."
+                + "\n\nThe recent-trend scenario is the recommended base "
+                "case. The full-period scenario is a downside case. "
+                "These are indicative linear forecasts based on eight "
+                "historical weeks."
+            )
+
+        elif any(word in q for word in ["free delivery", "experiment", "control", "waiver"]):
+            control = experiment.loc[
+                experiment["experiment_group"] == "control"
+            ].iloc[0]
+
+            treatment = experiment.loc[
+                experiment["experiment_group"] == "free_delivery"
+            ].iloc[0]
+
+            order_lift = (
+                treatment["night_orders_per_assigned_customer"]
+                - control["night_orders_per_assigned_customer"]
+            )
+
+            contribution_change = (
+                treatment["night_contribution_per_assigned_customer"]
+                - control["night_contribution_per_assigned_customer"]
+            )
+
+            contribution_order_change = (
+                treatment["night_variable_contribution_per_order"]
+                - control["night_variable_contribution_per_order"]
+            )
+
+            answer = (
+                "**Free delivery increased night order frequency but "
+                "reduced contribution.**\n\n"
+                f"- Control night orders/customer: "
+                f"{control['night_orders_per_assigned_customer']:.3f}\n"
+                f"- Free-delivery night orders/customer: "
+                f"{treatment['night_orders_per_assigned_customer']:.3f}\n"
+                f"- Frequency difference: +{order_lift:.3f} orders/customer\n"
+                f"- Night contribution/customer change: "
+                f"₹{contribution_change:,.2f}\n"
+                f"- Night variable contribution/order change: "
+                f"₹{contribution_order_change:,.2f}\n\n"
+                "The order-frequency advantage faded and was no longer "
+                "statistically detectable in the final observed week."
+            )
+
+        elif any(word in q for word in ["how many", "number of", "orders", "volume"]):
+            answer = (
+                f"**Night Owl delivered {night_orders:,} orders** "
+                "between 28 September and 22 November 2026."
+            )
+
+        else:
+            answer = (
+                "I couldn't confidently match that question to the "
+                "validated analysis yet.\n\n"
+                "Try asking about profitability, city performance, "
+                "free delivery, daytime customers, order volume or "
+                "the four-week forecast."
+            )
+
+        st.markdown("### Answer")
+        st.markdown(answer)
+
+        if "city_table" in locals() and answer and "city performance table" in answer:
+            st.dataframe(city_table, use_container_width=True, hide_index=True)
+
+        if "forecast" in locals() and answer and "forecast table is displayed below" in answer:
+            st.dataframe(forecast, use_container_width=True, hide_index=True)
 
 # --------------------------------------------------
 # FOOTER

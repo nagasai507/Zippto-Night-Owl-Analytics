@@ -48,21 +48,16 @@ html, body, [class*="css"] {
     border-right: 1px solid #263247;
 }
 
-/* Hide Streamlit header and toolbar */
-[data-testid="stHeader"],
-.stAppHeader {
-    display: none !important;
-    height: 0 !important;
+/* Transparent Streamlit header while preserving sidebar toggle */
+[data-testid="stHeader"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-bottom: none !important;
 }
 
-[data-testid="stToolbar"] {
+[data-testid="stAppDeployButton"] {
     display: none !important;
 }
-
-[data-testid="stToolbar"] {
-    display: none !important;
-}
-
 #MainMenu {
     visibility: hidden;
 }

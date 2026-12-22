@@ -13,18 +13,18 @@ Night Owl generates positive contribution before fixed store costs, but the curr
 ### 1. Positive variable contribution, negative fully loaded contribution
 
 - Delivered night orders: 29,343
-- Variable contribution: ₹13.46 lakh (₹45.87 per order)
-- Allocated night store costs: ₹20.61 lakh
-- Fully loaded contribution: **–₹7.15 lakh (–₹24.36 per order)**
+- Variable contribution: INR 13.46 lakh (INR 45.87 per order)
+- Allocated night store costs: INR 20.61 lakh
+- Fully loaded contribution: **–INR 7.15 lakh (–INR 24.36 per order)**
 
 The service covers order-level variable costs but does not recover the current fixed store-cost base.
 
 ### 2. City economics are uneven
 
-- Bengaluru: –₹4.69 per order
-- Mumbai: –₹12.34 per order
-- Gurugram: –₹53.49 per order
-- Hyderabad: –₹54.67 per order
+- Bengaluru: –INR 4.69 per order
+- Mumbai: –INR 12.34 per order
+- Gurugram: –INR 53.49 per order
+- Hyderabad: –INR 54.67 per order
 
 Bengaluru is closest to break-even. City-level performance suggests that a uniform expansion strategy would be risky.
 
@@ -32,12 +32,12 @@ Bengaluru is closest to break-even. City-level performance suggests that a unifo
 
 The experiment found that free delivery increased night orders by approximately **0.097 orders per assigned customer**, after adjusting for city and signup-date differences.
 
-However, night contribution declined by approximately **₹12.74 per assigned customer**. The order-frequency advantage faded, with no detectable lift in the final observed week.
+However, night contribution declined by approximately **INR 12.74 per assigned customer**. The order-frequency advantage faded, with no detectable lift in the final observed week.
 
 ## Key risks and limitations
 
 - The analysis covers eight weeks of Night Owl operations, so longer-term demand patterns remain uncertain.
-- Fixed-cost allocation assumes ₹2,300 per night for each of 16 night-enabled stores.
+- Fixed-cost allocation assumes INR 2,300 per night for each of 16 night-enabled stores.
 - Weekly experiment trends are exploratory and are not definitive proof of a novelty effect.
 - Refund adjustments are linked to original delivered orders. The original discount is retained because refund-specific discount data is unavailable.
 

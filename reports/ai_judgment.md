@@ -26,7 +26,7 @@ Validation included:
 - Recalculating experiment effects at customer level, including customers with zero orders.
 - Checking confidence intervals, p-values and weekly treatment effects.
 
-The unit-economics P&L reconciled to ₹1,345,906.95 variable contribution, ₹2,060,800 fixed store cost and -₹714,893.05 fully loaded contribution.
+The unit-economics P&L reconciled to INR 1,345,906.95 variable contribution, INR 2,060,800 fixed store cost and -INR 714,893.05 fully loaded contribution.
 
 ## 3. A concrete AI error caught
 

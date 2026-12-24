@@ -58,7 +58,7 @@ The city-level P&Ls, store-night allocation, eight weekly night-order counts, cu
 
 ## Repository and PDF verification
 
-- GitHub repository visibility: public; default branch: main.
+- GitHub repository visibility: public; default branch: main. The README rendered in a signed-out browser, and its PDF link opened the public GitHub PDF preview successfully.
 - Dashboard URL loaded without sign-in after waking the sleeping Streamlit app.
 - All four SQL modules were present and nonempty. The 26 Python files, including the release validator, parsed successfully.
 - The committed final PDF was retrieved from GitHub, opened, text-extracted and rendered. All 10 pages were visually reviewed; headline orders, contribution, fixed costs and customer share figures matched the source reports.
@@ -78,4 +78,4 @@ The validator can also accept a full-period, all-city Data Explorer CSV via `--o
 
 ## Limitations
 
-This is a release audit of committed analytical outputs and the live dashboard, not a new upstream pipeline run. The original raw challenge dataset, customer assignment/covariate inputs and complete local SQLite database were not available in the public repository. The four SQL scripts were checked for presence, not independently executed again; adjusted regressions were not refitted. The pre-launch cleaning and full-dataset repeat-rate claims remain based on the earlier reports. PDF and repository files were retrieved through GitHub access; anonymous GitHub browser access was not separately exercised. Final challenge submission has not yet been made.
+This is a release audit of committed analytical outputs and the live dashboard, not a new upstream pipeline run. The original raw challenge dataset, customer assignment/covariate inputs and complete local SQLite database were not available in the public repository. The four SQL scripts were checked for presence, not independently executed again; adjusted regressions were not refitted. The pre-launch cleaning and full-dataset repeat-rate claims remain based on the earlier reports. Final challenge submission has not yet been made.

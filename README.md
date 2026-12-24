@@ -14,7 +14,7 @@ The analysis covers 8 weeks of order data, customer behaviour, delivery economic
 
 ## Final Report
 
-Complete project report: `reports/Zippto_Night_Owl_Final_Report.pdf`
+[Read the final 10-page PDF report](reports/Zippto_Night_Owl_Final_Report.pdf)
 
 ## Dashboard Features
 
@@ -26,6 +26,8 @@ Complete project report: `reports/Zippto_Night_Owl_Final_Report.pdf`
 6. Weekly Trends
 7. Data Explorer
 8. Ask the Data
+
+The Executive Overview, Night Profitability, City Performance, Hourly Analysis and Data Explorer use the selected city and date filters. Experiment Analysis, Weekly Trends and Ask the Data use the full-period validated reports.
 
 ## Key Findings
 
@@ -58,10 +60,25 @@ Run the dashboard:
 streamlit run dashboard/app.py
 ```
 
+## Reproduce the release checks
+
+After installing dashboard dependencies, run:
+
+```bash
+python src/validate_submission.py
+```
+
+The read-only checks reconcile the committed processed dataset with the P&L, store-night allocation, city and weekly summaries, experiment aggregates and forecasts. They also check the dashboard's question routing, Python syntax and report references. Install `pypdf` to additionally verify the PDF page count and headline figures.
+
+The dashboard is self-contained using the committed compressed processed dataset and CSV reports. Rebuilding the upstream cleaning and regression outputs requires the original raw challenge dataset and additional analysis packages (NumPy, SciPy, statsmodels and ReportLab).
+
+See the [quality audit](reports/final_quality_audit.md) and [submission checklist](reports/final_submission_checklist.md).
+
 ## Project Structure
 
 ```text
 Zippto-Night-Owl-Analytics/
+|-- .streamlit/
 |-- dashboard/
 |-- data/
 |-- reports/
@@ -73,7 +90,7 @@ Zippto-Night-Owl-Analytics/
 
 ## Important Assumptions
 
-- Night Owl operating hours are 00:00–03:59 IST.
+- Night Owl operating hours are 00:00â€“03:59 IST.
 - Refund adjustments are linked to their original orders.
 - Fixed store costs are allocated across enabled store-nights.
 - Experiment analysis accounts for city and signup-date differences.

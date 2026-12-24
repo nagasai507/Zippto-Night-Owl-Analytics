@@ -700,14 +700,14 @@ elif page == "Experiment Analysis":
         st.metric(
             "Night Orders / Customer",
             f'{free["night_orders_per_assigned_customer"]:.3f}',
-            f"+{order_lift:.3f} vs control"
+            f"{order_lift:+.3f} vs control"
         )
 
     with col2:
         st.metric(
             "Night Contribution / Customer",
             f'₹{free["night_contribution_per_assigned_customer"]:.2f}',
-            f"₹{contribution_change:.2f} vs control",
+            f"{contribution_change:+.2f} INR vs control",
             delta_color="normal"
         )
 
@@ -715,7 +715,7 @@ elif page == "Experiment Analysis":
         st.metric(
             "Night Contribution / Order",
             f'₹{free["night_variable_contribution_per_order"]:.2f}',
-            f'₹{free["night_variable_contribution_per_order"] - control["night_variable_contribution_per_order"]:.2f} vs control',
+            f'{free["night_variable_contribution_per_order"] - control["night_variable_contribution_per_order"]:+.2f} INR vs control',
             delta_color="normal"
         )
 

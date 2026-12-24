@@ -31,10 +31,16 @@ future_dates = pd.date_range(
     freq="7D"
 )
 
+# Round half up after removing tiny floating-point regression noise.
+# This preserves the published scenario when a fitted count is exactly x.5.
+def round_order_counts(values):
+    return np.maximum(0, np.floor(np.round(values, 9) + 0.5)).astype(int)
+
+
 forecast = pd.DataFrame({
     "week_start": future_dates,
-    "full_period_trend_orders": np.maximum(0, np.round(full_forecast)).astype(int),
-    "recent_trend_orders": np.maximum(0, np.round(recent_forecast)).astype(int)
+    "full_period_trend_orders": round_order_counts(full_forecast),
+    "recent_trend_orders": round_order_counts(recent_forecast)
 })
 
 forecast.to_csv(REPORTS / "night_demand_forecast.csv", index=False)

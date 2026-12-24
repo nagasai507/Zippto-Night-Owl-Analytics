@@ -16,16 +16,18 @@
 - [x] Public Streamlit deployment
 
 ## Final Checks Before Submission
-- [ ] Open every dashboard page and verify its content.
-- [ ] Test dashboard filters and interactions.
-- [ ] Verify the public PDF opens correctly.
-- [ ] Verify README links and repository files.
-- [ ] Review the final report for consistency.
-- [ ] Confirm all submission links are accessible.
+- [x] Open every dashboard page and verify its content (all eight smoke-tested).
+- [x] Test dashboard filters and interactions (sidebar, city/date filters, metric selector, CSV export).
+- [x] Retrieve and open the committed PDF; verify all 10 rendered pages.
+- [x] Verify README link destinations and repository files.
+- [x] Review the final report for consistency against the available reports and launch-period export.
+- [x] Confirm dashboard is reachable and repository is public; retrieve the report from GitHub.
+- [ ] Final submission rehearsal and anonymous GitHub browser check.
+- [ ] Submit the project using the official challenge submission process.
 
 ## Project Links
 - Dashboard: https://zippto-night-owl-analytics-by-nagasai.streamlit.app/
 - Repository: https://github.com/nagasai507/Zippto-Night-Owl-Analytics
 
 ## Final Status
-Core project deliverables are complete. Final public-link verification and submission checks remain.
+Core project deliverables are complete. The 24 December quality audit passed; see [final quality audit](final_quality_audit.md) for evidence and limitations. The official submission remains pending.

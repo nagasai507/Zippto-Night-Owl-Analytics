@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import re
 
 import pandas as pd
 import plotly.express as px
@@ -25,6 +26,30 @@ LAUNCH_START = pd.Timestamp("2026-09-28")
 LAUNCH_END = pd.Timestamp("2026-11-22")
 NIGHT_STORE_COST = 2300
 STORES_PER_CITY = 4
+
+def question_topic(question):
+    """Match supported topics in priority order, otherwise decline."""
+    q = " ".join(re.findall(r"[a-z0-9]+", question.lower()))
+
+    # Specific topics take priority over generic words such as day or profit.
+    if re.search(r"\b(forecast|forecasts|predict|prediction|future|next four weeks|next 4 weeks)\b", q):
+        return "forecast"
+    if re.search(r"\b(free delivery|experiment|control group|treatment group|waiver|a b test)\b", q):
+        return "experiment"
+    if re.search(r"\b(daytime|day time)\b", q):
+        return "daytime"
+    if re.search(r"\b(city|cities|location|bengaluru|mumbai|gurugram|hyderabad)\b", q):
+        return "city"
+    if re.search(r"\b(profit|profitable|profitability|loss|losses|break even|margin contribution)\b", q):
+        return "profitability"
+    if re.search(r"\b(how many|number of|count|active)\b", q) and re.search(r"\bcustomers\b", q):
+        if not re.search(r"\b(cancelled|canceled|repeat|retention|new|regular)\b", q):
+            return "customers"
+    if not re.search(r"\b(cancelled|canceled|refund|refunds|rejected|regular|daytime|weekly|daily|hourly|customer|customers|per)\b", q):
+        if re.search(r"\b(how many|number of|count|total|volume|delivered)\b", q) and re.search(r"\b(orders|order)\b", q):
+            return "orders"
+    return "unknown"
+
 
 # --------------------------------------------------
 # STYLING
@@ -103,7 +128,7 @@ def load_data():
     orders = pd.read_csv(DATA / "order_economics.csv.gz", compression="gzip")
     orders["order_date"] = pd.to_datetime(
         orders["order_date"]
-    )
+    ).dt.normalize()
 
     pnl = pd.read_csv(REPORTS / "night_pnl_summary.csv")
     city = pd.read_csv(REPORTS / "night_economics_by_city.csv")
@@ -173,7 +198,7 @@ with st.sidebar:
 
 
 if start_date > end_date:
-    st.error("Start date must be before end date.")
+    st.error("Start date must be on or before end date.")
     st.stop()
 
 
@@ -240,16 +265,17 @@ st.markdown(
 
 st.title(page)
 
-st.caption(
-    f"Analysis: {start_date.strftime('%d %b %Y')} – "
-    f"{end_date.strftime('%d %b %Y')} | "
-    f"{selected_city}"
-)
-if page in ["Experiment Analysis", "Weekly Trends"]:
+if page in ["Experiment Analysis", "Weekly Trends", "Ask the Data"]:
+    st.caption("Analysis: 28 Sep 2026 – 22 Nov 2026 | All cities")
     st.info(
-        "This page displays precomputed experiment results "
-        "for the full experiment period (28 Sep–22 Nov 2026), "
-        "across all four cities. Sidebar filters do not apply here."
+        "This page uses full-period project reports across all four cities. "
+        "Sidebar city and date filters do not apply here."
+    )
+else:
+    st.caption(
+        f"Analysis: {start_date.strftime('%d %b %Y')} – "
+        f"{end_date.strftime('%d %b %Y')} | "
+        f"{selected_city}"
     )
 
 st.divider()
@@ -528,6 +554,16 @@ elif page == "City Performance":
         .reset_index()
     )
 
+    selected_cities = (
+        cities[1:] if selected_city == "All cities" else [selected_city]
+    )
+    city_data = (
+        city_data.set_index("city")
+        .reindex(selected_cities, fill_value=0)
+        .rename_axis("city")
+        .reset_index()
+    )
+
     city_data["Allocated_Fixed_Cost"] = (
         number_of_days * STORES_PER_CITY * NIGHT_STORE_COST
     )
@@ -539,7 +575,7 @@ elif page == "City Performance":
 
     city_data["Contribution_Per_Order"] = (
         city_data["Fully_Loaded_Contribution"]
-        / city_data["Orders"].replace(0, pd.NA)
+        / city_data["Orders"].where(city_data["Orders"] > 0)
     )
 
     st.dataframe(
@@ -635,7 +671,9 @@ elif page == "Experiment Analysis":
 
     st.caption(
         "Customer-level results across the full experiment period "
-        "(28 Sep–22 Nov 2026). Includes assigned customers with zero orders."
+        "(28 Sep–22 Nov 2026). Includes assigned customers with zero orders. "
+        "The KPI deltas below are unadjusted group differences; "
+        "adjusted weekly estimates are shown in Weekly Trends."
     )
 
     control = experiment[
@@ -670,7 +708,7 @@ elif page == "Experiment Analysis":
             "Night Contribution / Customer",
             f'₹{free["night_contribution_per_assigned_customer"]:.2f}',
             f"₹{contribution_change:.2f} vs control",
-            delta_color="inverse"
+            delta_color="normal"
         )
 
     with col3:
@@ -678,7 +716,7 @@ elif page == "Experiment Analysis":
             "Night Contribution / Order",
             f'₹{free["night_variable_contribution_per_order"]:.2f}',
             f'₹{free["night_variable_contribution_per_order"] - control["night_variable_contribution_per_order"]:.2f} vs control',
-            delta_color="inverse"
+            delta_color="normal"
         )
 
     st.divider()
@@ -929,7 +967,7 @@ elif page == "Ask the Data":
 
     if question:
 
-        q = question.lower().strip()
+        topic = question_topic(question)
         answer = None
 
         night_orders = int(pnl_report["delivered_night_orders"].iloc[0])
@@ -944,7 +982,7 @@ elif page == "Ask the Data":
         )
         fixed_cost = float(pnl_report["fixed_store_cost"].iloc[0])
 
-        if any(word in q for word in ["profitable", "profit", "loss"]):
+        if topic == "profitability":
             answer = (
                 f"**Night Owl is currently loss-making after fixed store costs.**\n\n"
                 f"- Delivered night orders: {night_orders:,}\n"
@@ -956,9 +994,12 @@ elif page == "Ask the Data":
                 "does not cover the allocated night store costs."
             )
 
-        elif any(word in q for word in ["city", "cities", "location"]):
+        elif topic == "city":
             best = city_report.loc[
                 city_report["delivered_orders"].idxmax()
+            ]
+            closest = city_report.loc[
+                city_report["fully_loaded_contribution_per_order"].idxmax()
             ]
             worst = city_report.loc[
                 city_report["fully_loaded_contribution_per_order"].idxmin()
@@ -976,13 +1017,15 @@ elif page == "Ask the Data":
             answer = (
                 f"**{best['city']} has the highest night order volume** "
                 f"with {int(best['delivered_orders']):,} orders.\n\n"
+                f"**{closest['city']} is closest to break-even** at "
+                f"₹{closest['fully_loaded_contribution_per_order']:,.2f} per order.\n\n"
                 f"**{worst['city']} has the weakest fully loaded "
                 f"contribution per order** at "
                 f"₹{worst['fully_loaded_contribution_per_order']:,.2f}.\n\n"
                 "See the city performance table below."
             )
 
-        elif "daytime" in q or "day time" in q or "day" in q:
+        elif topic == "daytime":
             daytime = pd.read_csv(
                 REPORTS / "night_customer_daytime_summary.csv"
             )
@@ -1002,7 +1045,7 @@ elif page == "Ask the Data":
                 "caused additional daytime orders."
             )
 
-        elif any(word in q for word in ["forecast", "predict", "future", "next four"]):
+        elif topic == "forecast":
             forecast = pd.read_csv(
                 REPORTS / "night_demand_forecast.csv"
             )
@@ -1013,10 +1056,12 @@ elif page == "Ask the Data":
                 + "\n\nThe recent-trend scenario is the recommended base "
                 "case. The full-period scenario is a downside case. "
                 "These are indicative linear forecasts based on eight "
-                "historical weeks."
+                "historical weeks, with a forecast origin of 22 November "
+                "2026. These are projections for 23 November–20 December "
+                "2026, not actual results or a forecast from today's date."
             )
 
-        elif any(word in q for word in ["free delivery", "experiment", "control", "waiver"]):
+        elif topic == "experiment":
             control = experiment.loc[
                 experiment["experiment_group"] == "control"
             ].iloc[0]
@@ -1052,11 +1097,21 @@ elif page == "Ask the Data":
                 f"₹{contribution_change:,.2f}\n"
                 f"- Night variable contribution/order change: "
                 f"₹{contribution_order_change:,.2f}\n\n"
-                "The order-frequency advantage faded and was no longer "
-                "statistically detectable in the final observed week."
+                "These are unadjusted group differences. Adjusted weekly "
+                "results show that the order-frequency advantage faded and "
+                "was no longer statistically detectable in the final observed week."
             )
 
-        elif any(word in q for word in ["how many", "number of", "orders", "volume"]):
+        elif topic == "customers":
+            daytime = pd.read_csv(REPORTS / "night_customer_daytime_summary.csv")
+            metrics = dict(zip(daytime["metric"], daytime["value"]))
+            answer = (
+                f"**{metrics['Night Owl customers']:,.0f} distinct customers** "
+                "placed at least one delivered Night Owl order during the "
+                "full launch period (28 September–22 November 2026)."
+            )
+
+        elif topic == "orders":
             answer = (
                 f"**Night Owl delivered {night_orders:,} orders** "
                 "between 28 September and 22 November 2026."
@@ -1074,10 +1129,10 @@ elif page == "Ask the Data":
         st.markdown("### Answer")
         st.markdown(answer)
 
-        if "city_table" in locals() and answer and "city performance table" in answer:
+        if topic == "city":
             st.dataframe(city_table, use_container_width=True, hide_index=True)
 
-        if "forecast" in locals() and answer and "forecast table is displayed below" in answer:
+        if topic == "forecast":
             st.dataframe(forecast, use_container_width=True, hide_index=True)
 
 # --------------------------------------------------

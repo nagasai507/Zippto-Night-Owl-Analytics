@@ -22,7 +22,7 @@
 - [x] Verify README link destinations and repository files.
 - [x] Review the final report for consistency against the available reports and launch-period export.
 - [x] Confirm dashboard is reachable and repository is public; retrieve the report from GitHub.
-- [ ] Final submission rehearsal and anonymous GitHub browser check.
+- [x] Verify the README and PDF preview in a signed-out GitHub browser.\n- [ ] Final submission rehearsal.
 - [ ] Submit the project using the official challenge submission process.
 
 ## Project Links

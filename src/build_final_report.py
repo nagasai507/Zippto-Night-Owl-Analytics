@@ -175,6 +175,7 @@ P("Final Challenge Report", "SubTitle")
 story.append(Spacer(1, 7*mm))
 P("Analysis period: 28 September – 22 November 2026", "SubTitle")
 P("Four cities | Midnight–4 AM delivery | 8-week experiment", "SubTitle")
+P("Prepared from cleaned data, validated Python and SQL outputs; all monetary values in INR.", "SubTitle")
 story.append(Spacer(1, 30*mm))
 P("Executive conclusion", "SubSection")
 para(
@@ -444,12 +445,22 @@ add_csv_table(
 para(
     "Among 8,968 Night Owl customers, 7,740 (86.31%) also placed "
     "daytime orders. These customers placed 30,842 daytime orders. "
-    "This is an observed association, not proof that Night Owl caused "
-    "incremental daytime demand or GMV."
+    "They placed 5.11% more daytime orders than night orders. "
+    "The daytime GMV measure is gross GMV, not refund-adjusted revenue or contribution."
+)
+subsection("Night users versus non-night users")
+comparison = load_csv("night_vs_non_night_daytime.csv")
+add_table(
+    ["Cohort", "Assigned users", "Daytime buyers", "Daytime orders", "Day orders/user"],
+    [[r.cohort, f"{r.assigned_users:,}", f"{r.daytime_buyers:,}", f"{r.daytime_orders:,}",
+      f"{r.daytime_orders_per_user:.3f}"] for r in comparison.itertuples(index=False)],
+    [38*mm, 33*mm, 33*mm, 34*mm, 38*mm]
 )
 para(
-    "The daytime GMV analysis is gross GMV and should not be interpreted "
-    "as refund-adjusted revenue or contribution."
+    "Daytime frequency is nearly identical: 3.439 versus 3.437 orders per assigned user "
+    "(+0.05% relative difference). All 42,000 assigned users, including zero-order users, "
+    "are counted. The cohort comparison is descriptive and does not prove causality or "
+    "statistical significance."
 )
 
 section("10. Bonus 2 — Four-Week Night Demand Forecast")
@@ -495,11 +506,6 @@ para(
     "not order volume alone."
 )
 
-para(
-    "Prepared from the project’s cleaned datasets, validated Python "
-    "analysis, SQL outputs and dashboard reports. Monetary values are "
-    "in Indian rupees (INR)."
-)
 
 doc = SimpleDocTemplate(
     str(OUTPUT), pagesize=A4,

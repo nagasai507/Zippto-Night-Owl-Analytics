@@ -43,8 +43,12 @@ The Executive Overview, Night Profitability, City Performance, Hourly Analysis a
 - Fully loaded night contribution was approximately INR -714,893 across the analysis period.
 - Bengaluru had the strongest night-order volume and the best city-level fully loaded contribution per order.
 - Free delivery increased order frequency but reduced contribution per customer.
-- Approximately 86.31% of Night Owl customers also placed daytime orders.
+- Approximately 86.31% of Night Owl customers also placed daytime orders; their daytime orders per assigned user (3.439) were nearly identical to non-night users (3.437).
 - Recent weekly demand was relatively stable after an initial decline.
+
+## Bonus analyses
+
+[Daytime customer comparison](reports/night_customer_daytime_analysis.md) · [Cohort data](reports/night_vs_non_night_daytime.csv) · [Four-week demand forecast](reports/night_demand_forecast.md). Recreate the cohort comparison with `python src/compare_daytime_cohorts.py`.
 
 ## Methodology
 

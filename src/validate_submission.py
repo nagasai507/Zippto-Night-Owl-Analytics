@@ -55,6 +55,7 @@ def validate(orders_path):
         "How many Night Owl orders were delivered?": "orders",
         "What happened when free delivery was offered?": "experiment",
         "How many Night Owl customers also order during daytime?": "daytime",
+        "Do night users order more during the day too?": "daytime",
         "What is the four-week demand forecast?": "forecast",
         "What is the forecast for the next 28 days?": "forecast",
         "Did free delivery improve profit?": "experiment",
@@ -146,6 +147,22 @@ def validate(orders_path):
     close(experiment.night_orders.sum(), len(night), "Experiment night orders", 0)
     close(experiment.night_variable_contribution.sum(), pnl.variable_contribution, "Experiment contribution")
     close(experiment.night_buyers.sum(), n_customers, "Experiment night buyers", 0)
+    cohort = read("night_vs_non_night_daytime.csv").set_index("cohort")
+    assigned = int(experiment.assigned_customers.sum())
+    other_daytime = regular.loc[~regular.customer_id.isin(night.customer_id)]
+    for name, users, day_orders in [
+        ("Night users", n_customers, daytime),
+        ("Non-night users", assigned - n_customers, other_daytime),
+    ]:
+        row = cohort.loc[name]
+        buyers = day_orders.customer_id.nunique()
+        close(row.assigned_users, users, f"{name} assigned users", 0)
+        close(row.daytime_buyers, buyers, f"{name} daytime buyers", 0)
+        close(row.daytime_orders, len(day_orders), f"{name} daytime orders", 0)
+        close(row.daytime_orders_per_user, len(day_orders) / users, f"{name} daytime orders/user", 1e-9)
+        close(row.daytime_buyer_pct, 100 * buyers / users, f"{name} daytime buyer share", 1e-9)
+        close(row.daytime_orders_per_daytime_buyer, len(day_orders) / buyers, f"{name} daytime orders/buyer", 1e-9)
+    print("PASS: night versus non-night daytime cohort comparison")
     weekly = read("experiment_weekly_trend.csv")
     require(not weekly.duplicated(["week_start", "experiment_group"]).any(), "Duplicate experiment weeks")
     effects = read("experiment_weekly_effects.csv")
@@ -190,7 +207,7 @@ def validate(orders_path):
         reader = PdfReader(pdf)
         require(len(reader.pages) >= 10, "Final PDF unexpectedly short")
         text = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
-        for token in ["29,343", "1,345,906.95", "2,060,800", "714,893.05", "86.31", "316,981", "85.72%", "102,224", "14.85%", "SQL query"]:
+        for token in ["29,343", "1,345,906.95", "2,060,800", "714,893.05", "86.31", "316,981", "85.72%", "102,224", "14.85%", "SQL query", "3.439", "3.437", "33,032"]:
             require(token in text, f"Missing report figure: {token}")
         print(f"PASS: {len(reader.pages)}-page PDF parses and contains headline and official M3 figures")
 

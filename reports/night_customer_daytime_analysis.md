@@ -17,6 +17,25 @@
 | Night orders by Night Owl customers | 29,343 |
 | Night GMV by Night Owl customers | ₹1,39,40,154 |
 
+## Direct comparison: night users versus non-night users
+
+All 42,000 assigned users are included, even those who placed no delivered orders. Night users placed at least one delivered night order during the launch period; non-night users placed none.
+
+| Metric | Night users | Non-night users |
+|---|---:|---:|
+| Assigned users | 8,968 | 33,032 |
+| Daytime buyers | 7,740 | 28,612 |
+| Daytime orders | 30,842 | 113,541 |
+| Daytime orders per assigned user | 3.439 | 3.437 |
+| Daytime buyer share | 86.31% | 86.62% |
+| Daytime orders per daytime buyer | 3.985 | 3.968 |
+
+**Answer:** Night users placed 5.11% more daytime orders than their own night orders (30,842 vs 29,343), but their daytime frequency per assigned user was almost identical to that of non-night users (3.439 vs 3.437, a relative difference of +0.05%). Even among daytime buyers the difference is small. There is no evidence here of a materially higher descriptive daytime order frequency, and this is not a statistical significance or causal test.
+
+The comparison is computed from the validated cross-time summary and experiment group totals, which cover 42,000 assigned users and all 173,726 delivered launch orders. Daytime orders total 144,383; non-night users are the complement. The release validation additionally checks cohort counts and order totals against the delivered dataset when it is available.
+
+Reproduce: `python src/compare_daytime_cohorts.py`.
+
 ## Business interpretation
 
 Most Night Owl customers also place orders during daytime. This indicates that Night Owl customers participate in broader daytime shopping activity and are not exclusively night-time shoppers.
@@ -36,3 +55,4 @@ This is an observed customer association. It does not establish that Night Owl c
 
 - `night_customer_daytime_summary.csv`
 - `night_customer_daytime_detail.csv`
+- `night_vs_non_night_daytime.csv`

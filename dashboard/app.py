@@ -36,7 +36,7 @@ def question_topic(question):
         return "forecast"
     if re.search(r"\b(free delivery|experiment|control group|treatment group|waiver|a b test)\b", q):
         return "experiment"
-    if re.search(r"\b(daytime|day time)\b", q):
+    if re.search(r"\b(daytime|day time|during the day|day orders|day order)\b", q):
         return "daytime"
     if re.search(r"\b(city|cities|location|bengaluru|mumbai|gurugram|hyderabad)\b", q):
         return "city"
@@ -975,12 +975,18 @@ elif page == "Ask the Data":
         file_name="business_questions_answers.csv", mime="text/csv"
     )
 
+    with st.expander("Bonus: Do night users order more during the day too?"):
+        comparison_bonus = pd.read_csv(REPORTS / "night_vs_non_night_daytime.csv")
+        st.dataframe(comparison_bonus.round(3), use_container_width=True, hide_index=True)
+        st.caption("Daytime orders per assigned user are nearly identical: 3.439 vs 3.437. All assigned users, including those with no orders, are included. Descriptive, not causal.")
+
     examples = [
         "Is Night Owl profitable?",
         "Which city performs best?",
         "How many Night Owl orders were delivered?",
         "What happened when free delivery was offered?",
         "How many Night Owl customers also order during daytime?",
+        "Do night users order more during the day too?",
         "What is the four-week demand forecast?"
     ]
 
@@ -1074,6 +1080,10 @@ elif page == "Ask the Data":
                 REPORTS / "night_customer_daytime_summary.csv"
             )
             metrics = dict(zip(daytime["metric"], daytime["value"]))
+            comparison = pd.read_csv(REPORTS / "night_vs_non_night_daytime.csv")
+            night_rate = comparison.loc[comparison.cohort.eq("Night users"), "daytime_orders_per_user"].iloc[0]
+            non_night_rate = comparison.loc[comparison.cohort.eq("Non-night users"), "daytime_orders_per_user"].iloc[0]
+            relative = 100 * (night_rate / non_night_rate - 1)
 
             answer = (
                 f"**{metrics['Also ordered during daytime']:,.0f} of "
@@ -1085,8 +1095,11 @@ elif page == "Ask the Data":
                 f"{metrics['Daytime orders by Night Owl customers']:,.0f}\n"
                 f"- Daytime GMV: "
                 f"₹{metrics['Daytime GMV by Night Owl customers']:,.2f}\n\n"
-                "This is an observed association, not proof that Night Owl "
-                "caused additional daytime orders."
+                f"**Do they order more during the day than non-night users?** "
+                f"Daytime orders per assigned user were {night_rate:.3f} for night users "
+                f"and {non_night_rate:.3f} for non-night users ({relative:+.2f}% relative difference). "
+                "The rates are nearly identical when zero-order users are included. "
+                "This is a descriptive association, not proof of incremental daytime demand."
             )
 
         elif topic == "forecast":
@@ -1179,6 +1192,13 @@ elif page == "Ask the Data":
         if topic == "city":
             st.dataframe(city_table, use_container_width=True, hide_index=True)
 
+        if topic == "daytime":
+            st.dataframe(
+                comparison.round({"daytime_orders_per_user": 3, "daytime_buyer_pct": 2,
+                                  "daytime_orders_per_daytime_buyer": 3}),
+                use_container_width=True, hide_index=True
+            )
+            st.caption("All experiment-assigned users, 28 September–22 November 2026; zero-order users included.")
         if topic == "forecast":
             st.dataframe(forecast, use_container_width=True, hide_index=True)
 

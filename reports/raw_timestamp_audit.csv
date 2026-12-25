@@ -1,0 +1,4 @@
+metric,row_count,source
+raw_order_rows,340249,Original raw-data audit console output (21 Dec 2026)
+utc_z_suffix_rows,102224,Original raw-data audit console output (21 Dec 2026); legacy_pos ISO-8601 Z suffix
+ist_no_suffix_rows,238025,Original raw-data audit console output (21 Dec 2026); app local IST timestamps

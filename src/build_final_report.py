@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import pandas as pd
 import json
 
@@ -20,7 +21,13 @@ BASE = Path(__file__).resolve().parent.parent
 REPORTS = BASE / "reports"
 OUTPUT = REPORTS / "Zippto_Night_Owl_Final_Report.pdf"
 
-FONT_PATH = Path("C:/Windows/Fonts/ARIALUNI.TTF")
+FONT_PATH = next((p for p in [
+    Path(os.environ.get("ZIPPTO_REPORT_FONT", "C:/Windows/Fonts/ARIALUNI.TTF")),
+    Path("C:/Windows/Fonts/arial.ttf"),
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+] if p.is_file()), None)
+if FONT_PATH is None:
+    raise RuntimeError("Set ZIPPTO_REPORT_FONT to a Unicode TrueType font.")
 pdfmetrics.registerFont(TTFont("ArialUnicode", str(FONT_PATH)))
 
 styles = getSampleStyleSheet()
@@ -82,7 +89,8 @@ def load_csv(name):
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 def add_table(headers, rows, widths=None, font=7):
-    data = [[Paragraph(escape(str(x)), styles["SmallCustom"]) for x in headers]]
+    header_style = ParagraphStyle("TableHeader", parent=styles["SmallCustom"], textColor=colors.white)
+    data = [[Paragraph(escape(str(x)), header_style) for x in headers]]
     for row in rows:
         data.append([
             Paragraph(escape(str(x)), styles["SmallCustom"]) for x in row
@@ -137,11 +145,13 @@ def add_markdown_file(filename):
         if not line:
             story.append(Spacer(1, 3))
         elif line.startswith("# "):
-            P(line[2:], "Section")
+            continue  # The caller already supplies a section heading.
         elif line.startswith("## "):
             P(line[3:], "SubSection")
+        elif line.startswith("### "):
+            P(line[4:], "Question")
         elif line.startswith("- "):
-            para("• " + line[2:])
+            para("• " + line[2:].replace("**", "").replace("`", ""))
         else:
             para(line.replace("**", "").replace("`", ""))
 
@@ -306,44 +316,45 @@ para(
     "none were found."
 )
 
-# M3
-section("4. M3 — Answers to the 12 Business Questions")
-questions = [
-    ("1. What is total Night Owl GMV?",
-     "Gross GMV: INR 13,940,154.26; refund-adjusted GMV: INR 13,561,155.98."),
-    ("2. What percentage of orders are Night Owl?",
-     "16.89% of delivered orders during the post-launch period."),
-    ("3. What is AOV for Night Owl versus regular orders?",
-     "Night Owl: INR 475.08; regular: INR 575.30."),
-    ("4. What is the Night Owl customer conversion rate?",
-     "21.35% (8,968 of 42,000 assigned customers). This is a purchaser-rate proxy, not true session conversion."),
-    ("5. How many active Night Owl customers are there?",
-     "8,968 distinct customers with at least one delivered Night Owl order."),
-    ("6. What is the customer repeat rate?",
-     "93.25% (37,611 of 40,334 ordering customers) had at least two delivered orders."),
-    ("7. What is Night Owl on-time delivery?",
-     "80.31% (23,566 of 29,343 delivered Night Owl orders)."),
-    ("8. What is Night Owl margin contribution?",
-     "Fully loaded contribution: INR -714,893.05, or INR -24.36 per order."),
-    ("9. Which city has the highest Night Owl volume?",
-     "Bengaluru, with 10,070 delivered Night Owl orders."),
-    ("10. How many night-enabled stores are there?",
-     "16 stores, four in each of the four cities."),
-    ("11. What is average Night Owl rider cost?",
-     "INR 58.00 per delivered Night Owl order."),
-    ("12. What is the weekly growth trend?",
-     "Eight measured weeks ranged from 3,538 to 3,946 orders. Weekly orders declined from the launch week and then stabilised; sustained growth is not demonstrated."),
-]
-for q, a in questions:
-    P(q, "Question")
-    para(a)
+# M3: source of truth is the generated answer table, not hardcoded figures.
+story.append(PageBreak())
+section("4. M3 - Answers to the 12 Business Questions")
 para(
-    "Definitions: Night Owl is 00:00–03:59 IST from 28 September to "
-    "22 November 2026. Regular AOV uses delivered orders in the same "
-    "post-launch period. Repeat rate uses the full delivered-order "
-    "dataset. The dataset has no session or visitor table, so true "
-    "funnel conversion cannot be measured."
+    "Scope: cleaned, delivered orders. Night = 00:00-03:59 IST; day = all other hours. "
+    "Since launch = orders on or after 28 September 2026, 00:00 IST; the dataset ends "
+    "22 November 2026. Q1, Q10 and Q11 cover the full raw/cleaning period as specified. "
+    "All monetary values are INR. SQL is shown for each answer."
 )
+m3 = pd.read_csv(REPORTS / "business_questions_answers.csv")
+m3_text = ParagraphStyle("M3Text", parent=styles["BodyCustom"], fontSize=8.7, leading=12, spaceAfter=0)
+m3_answer = ParagraphStyle("M3Answer", parent=m3_text, textColor=colors.HexColor("#17365D"))
+m3_sql = ParagraphStyle("M3SQL", parent=m3_text, fontName="Courier", fontSize=7.6, leading=10, splitLongWords=True)
+m3_heading = ParagraphStyle("M3Heading", parent=m3_text, textColor=colors.white)
+m3_rows = [[Paragraph("Question", m3_heading), Paragraph("Answer", m3_heading), Paragraph("SQL query (SQLite)", m3_heading)]]
+for row in m3.itertuples(index=False):
+    query = escape(" ".join(row.sql_query.split()))
+    m3_rows.append([
+        Paragraph(escape(f"Q{row.question_number}. {row.business_question}"), m3_text),
+        Paragraph(escape(row.calculated_answer), m3_answer),
+        Paragraph(query, m3_sql),
+    ])
+m3_table = Table(m3_rows, colWidths=[49*mm, 47*mm, 80*mm], repeatRows=1, hAlign="LEFT")
+m3_table.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#17365D")),
+    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F2F6FA")]),
+    ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#D5DDE5")),
+    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ("TOPPADDING", (0, 0), (-1, -1), 5),
+    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+]))
+story.append(m3_table)
+story.append(Spacer(1, 8))
+para(
+    "Q1-Q9: executed on the committed data (Q6-Q7: complete 896 store-night grid). "
+    "Q10: cleaning audit. Q11: original 21 December UTC audit. Q12: assignment-group counts, "
+    "including zero-order users. Q10-Q12 raw SQL was not rerun because raw files are not committed."
+)
+story.append(PageBreak())
 
 # M4
 section("5. M4 — Free-Delivery Experiment")

@@ -11,6 +11,7 @@ import re
 
 import numpy as np
 import pandas as pd
+from validate_m3_results import validate as validate_m3
 
 BASE = Path(__file__).resolve().parents[1]
 REPORTS = BASE / "reports"
@@ -176,10 +177,8 @@ def validate(orders_path):
         # Independent reproduction of the documented half-up rounding convention.
         prediction = np.maximum(0, np.floor(np.round(fitted, 9) + 0.5)).astype(int)
         require(np.array_equal(prediction, forecast[column].to_numpy()), f"Forecast {column}")
-    questions = read("business_questions_answers.csv")
-    require(questions.question_number.tolist() == list(range(1, 13)), "12 business questions")
-    require(questions.calculated_answer.notna().all(), "Missing business answer")
-    print("PASS: both four-week forecast scenarios and 12 business answers")
+    print("PASS: both four-week forecast scenarios")
+    validate_m3(orders_path)
 
     pdf = REPORTS / "Zippto_Night_Owl_Final_Report.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Final PDF header invalid")
@@ -189,11 +188,11 @@ def validate(orders_path):
         print("NOTE: PDF signature checked; install pypdf for page and text checks")
     else:
         reader = PdfReader(pdf)
-        require(len(reader.pages) == 10, "Expected 10 PDF pages")
+        require(len(reader.pages) >= 10, "Final PDF unexpectedly short")
         text = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
-        for token in ["29,343", "1,345,906.95", "2,060,800", "714,893.05", "86.31"]:
+        for token in ["29,343", "1,345,906.95", "2,060,800", "714,893.05", "86.31", "316,981", "85.72%", "102,224", "14.85%", "SQL query"]:
             require(token in text, f"Missing report figure: {token}")
-        print("PASS: 10-page PDF parses and contains the headline figures")
+        print(f"PASS: {len(reader.pages)}-page PDF parses and contains headline and official M3 figures")
 
     readme = (BASE / "README.md").read_text(encoding="utf-8-sig")
     require("zippto-night-owl-analytics-by-nagasai.streamlit.app/" in readme and

@@ -950,6 +950,31 @@ elif page == "Ask the Data":
         "It does not use an external AI API or generate unsupported figures."
     )
 
+    official = pd.read_csv(REPORTS / "business_questions_answers.csv")
+    st.markdown("### Official 12 business questions")
+    st.caption("Full-period answers and reproducible SQLite queries. Select a question to view its complete SQL and calculation definition.")
+    st.dataframe(
+        official[["question_number", "business_question", "calculated_answer"]].rename(
+            columns={"question_number": "Q", "business_question": "Question", "calculated_answer": "Answer"}
+        ),
+        use_container_width=True, hide_index=True
+    )
+    selected = st.selectbox(
+        "Select an official question to view its answer and SQL",
+        official["question_number"].tolist(),
+        format_func=lambda n: f"Q{n}. {official.loc[official.question_number == n, 'business_question'].iloc[0]}"
+    )
+    detail = official.loc[official.question_number == selected].iloc[0]
+    st.markdown(f"**Answer:** {detail.calculated_answer}")
+    st.caption(detail.calculation_definition)
+    st.caption(detail.verification_source)
+    st.code(detail.sql_query, language="sql")
+    st.download_button(
+        "Download all 12 answers and SQL (CSV)",
+        (REPORTS / "business_questions_answers.csv").read_bytes(),
+        file_name="business_questions_answers.csv", mime="text/csv"
+    )
+
     examples = [
         "Is Night Owl profitable?",
         "Which city performs best?",
@@ -968,6 +993,17 @@ elif page == "Ask the Data":
     if question:
 
         topic = question_topic(question)
+        normalized = " ".join(re.findall(r"[a-z0-9]+", question.lower()))
+        official_matches = official.loc[
+            official.business_question.map(
+                lambda q: " ".join(re.findall(r"[a-z0-9]+", q.lower()))
+            ).eq(normalized)
+        ]
+        numbered = re.fullmatch(r"(?:q|question) ?(1[0-2]|[1-9])", normalized)
+        if numbered:
+            official_matches = official.loc[official.question_number == int(numbered.group(1))]
+        if not official_matches.empty:
+            topic = "official"
         answer = None
 
         night_orders = int(pnl_report["delivered_night_orders"].iloc[0])
@@ -982,7 +1018,15 @@ elif page == "Ask the Data":
         )
         fixed_cost = float(pnl_report["fixed_store_cost"].iloc[0])
 
-        if topic == "profitability":
+        if topic == "official":
+            matched = official_matches.iloc[0]
+            answer = (
+                f"**Q{matched.question_number}. {matched.business_question}**\n\n"
+                f"{matched.calculated_answer}\n\n"
+                f"{matched.calculation_definition}\n\n"
+                f"Verification: {matched.verification_source}"
+            )
+        elif topic == "profitability":
             answer = (
                 f"**Night Owl is currently loss-making after fixed store costs.**\n\n"
                 f"- Delivered night orders: {night_orders:,}\n"
@@ -1093,6 +1137,7 @@ elif page == "Ask the Data":
                 f"- Free-delivery night orders/customer: "
                 f"{treatment['night_orders_per_assigned_customer']:.3f}\n"
                 f"- Frequency difference: +{order_lift:.3f} orders/customer\n"
+                f"- Relative lift: {100 * order_lift / control['night_orders_per_assigned_customer']:.2f}%\n"
                 f"- Night contribution/customer change: "
                 f"₹{contribution_change:,.2f}\n"
                 f"- Night variable contribution/order change: "
@@ -1128,6 +1173,8 @@ elif page == "Ask the Data":
 
         st.markdown("### Answer")
         st.markdown(answer)
+        if topic == "official":
+            st.code(matched.sql_query, language="sql")
 
         if topic == "city":
             st.dataframe(city_table, use_container_width=True, hide_index=True)

@@ -79,3 +79,9 @@ The validator can also accept a full-period, all-city Data Explorer CSV via `--o
 ## Limitations
 
 This is a release audit of committed analytical outputs and the live dashboard, not a new upstream pipeline run. The original raw challenge dataset, customer assignment/covariate inputs and complete local SQLite database were not available in the public repository. The four SQL scripts were checked for presence, not independently executed again; adjusted regressions were not refitted. The pre-launch cleaning and full-dataset repeat-rate claims remain based on the earlier reports. Final challenge submission has not yet been made.
+
+## 25 December 2026: official M3 correction
+
+The 24 December audit above describes the earlier release. The official challenge question wording was subsequently supplied and compared with the M3 outputs; the previous set contained different questions. All twelve were replaced with the official wording and matching SQL. Q1-Q9 were executed against the full committed cleaned dataset, including complete store-night costs for Q6-Q7. Q10 uses the original cleaning audit; Q11 (102,224 raw UTC rows) uses the 21 December raw timestamp audit recorded in `raw_timestamp_audit.csv`; Q12 uses the original assignment-group counts (14.85% relative lift). Raw Q10-Q12 SQL was not reexecuted without the raw orders and assignment files. Night repeat is now 85.72% (7,687 of 8,968), not the previous overall repeat metric of 93.25%.
+
+The answer CSV, SQL, text summary, dashboard, PDF generator, final PDF and release validation were aligned to the official questions. The prior 10-page PDF and live UI checks describe the earlier version, not the updated deployment.

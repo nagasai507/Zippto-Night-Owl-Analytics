@@ -14,7 +14,15 @@ The analysis covers 8 weeks of order data, customer behaviour, delivery economic
 
 ## Final Report
 
-[Read the final 10-page PDF report](reports/Zippto_Night_Owl_Final_Report.pdf)
+[Read the final PDF report](reports/Zippto_Night_Owl_Final_Report.pdf)
+
+## Official 12 Business Questions (M3)
+
+[Answer table with SQL queries](reports/business_questions_answers.csv) · [Readable answers and SQL](reports/business_questions_summary.txt) · [SQLite query file](sql/03_business_questions.sql)
+
+All 12 questions use the official wording, cleaned delivered orders and the launch cutoff of 28 September 2026, 00:00 IST (night: 00:00–03:59). Q1 covers all 16 weeks; Q10 and Q11 use the raw-input audit. The Ask the Data page includes the full answer table, SQL selector and download.
+
+Reproduce the answers with `python src/answer_business_questions.py` and validate them with `python src/validate_m3_results.py`. The published data supports Q1–Q9 directly. Q10–Q11 retain the original cleaning/timestamp audit evidence, and Q12 is recalculated from the experiment group counts. Restoring the original raw inputs permits execution of all 12 queries.
 
 ## Dashboard Features
 

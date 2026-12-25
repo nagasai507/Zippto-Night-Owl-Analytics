@@ -209,7 +209,12 @@ def validate(orders_path):
         text = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
         for token in ["29,343", "1,345,906.95", "2,060,800", "714,893.05", "86.31", "316,981", "85.72%", "102,224", "14.85%", "SQL query", "3.439", "3.437", "33,032"]:
             require(token in text, f"Missing report figure: {token}")
-        print(f"PASS: {len(reader.pages)}-page PDF parses and contains headline and official M3 figures")
+        pages = [" ".join(page.extract_text().split()) for page in reader.pages]
+        memo_pages = [page for page in pages if "M6" in page and "CFO Decision Memo" in page]
+        require(len(memo_pages) == 1, "Expected one dedicated CFO memo page")
+        require("Decision requested:" in memo_pages[0] and "Recommended actions" in memo_pages[0]
+                and "Key risks and limitations" in memo_pages[0], "CFO memo must fit on one page")
+        print(f"PASS: {len(reader.pages)}-page PDF parses and includes headline, official M3 figures and one-page CFO memo")
 
     readme = (BASE / "README.md").read_text(encoding="utf-8-sig")
     require("zippto-night-owl-analytics-by-nagasai.streamlit.app/" in readme and

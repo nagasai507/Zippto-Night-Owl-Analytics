@@ -89,3 +89,7 @@ The answer CSV, SQL, text summary, dashboard, PDF generator, final PDF and relea
 ## 25 December 2026: bonus cohort comparison
 
 Added the direct daytime frequency comparison between night and non-night users, with all assigned users (including non-buyers) in the denominator. Recomputed from the published cross-time and experiment totals: night users 30,842 / 8,968 = 3.439; non-night users (144,383 - 30,842) / (42,000 - 8,968) = 3.437. Relative difference +0.05%; no causal or statistical-significance claim. The published aggregates were checked against each other; the release validator now also reconciles the cohort comparison to the underlying delivered orders when run with the dataset.
+
+## 25 December 2026: final submission formatting check
+
+The public repository was created on 21 December 2026 at 09:55 IST and contains commits dated 21, 22, 23, 24 and 25 December IST. The final report now includes the complete CFO decision memo on one dedicated PDF page. The report was rebuilt from the existing validated reports and its rendered pages, M3 fields, bonus figures and complete CFO memo were inspected. No analytical values were changed by the layout update. The updated M3 and bonus comparison were verified on live Streamlit after their respective pushes. Official submission and personal attestation remain pending.

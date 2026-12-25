@@ -427,9 +427,33 @@ para(
     "Public dashboard URL: https://zippto-night-owl-analytics-by-nagasai.streamlit.app/"
 )
 
-# M6
+# M6: dedicated one-page memo, preserving the source memo's full wording.
+story.append(PageBreak())
 section("7. M6 — CFO Decision Memo")
-add_markdown_file("cfo_decision_memo.md")
+memo_text = ParagraphStyle("MemoText", parent=styles["BodyCustom"], fontSize=9.4,
+                           leading=12, spaceAfter=2)
+memo_heading = ParagraphStyle("MemoHeading", parent=memo_text, fontSize=10.6,
+                              leading=13, spaceBefore=4, spaceAfter=2,
+                              textColor=colors.HexColor("#24527A"))
+memo_subheading = ParagraphStyle("MemoSubheading", parent=memo_text, fontSize=9.4,
+                                 leading=12, spaceBefore=3, spaceAfter=1,
+                                 textColor=colors.HexColor("#17365D"))
+memo_lines = []
+for line in (REPORTS / "cfo_decision_memo.md").read_text(encoding="utf-8").splitlines():
+    line = line.strip()
+    if not line or line.startswith("# "):
+        continue
+    if line.startswith("## "):
+        line, style = line[3:], memo_heading
+    elif line.startswith("### "):
+        line, style = line[4:], memo_subheading
+    else:
+        style = memo_text
+        if line.startswith("- "):
+            line = "• " + line[2:]
+    memo_lines.append(Paragraph(escape(line.replace("**", "").replace("`", "")), style))
+story.extend(memo_lines)
+story.append(PageBreak())
 
 # M7
 section("8. M7 — AI Judgment and Validation")
@@ -463,6 +487,7 @@ para(
     "statistical significance."
 )
 
+story.append(PageBreak())
 section("10. Bonus 2 — Four-Week Night Demand Forecast")
 add_csv_table(
     "night_demand_forecast.csv",
